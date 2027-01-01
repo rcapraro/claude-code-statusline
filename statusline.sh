@@ -1,10 +1,13 @@
 #!/bin/bash
-# Claude Code status line (Catppuccin Macchiato). Reads the status-line JSON on stdin, prints two lines.
+# Claude Code status line. Reads the status-line JSON on stdin, prints two lines.
 set -u
 
 # Settings. Modules render in the order listed; remove one to hide it.
-# Styles are space-separated words: "bold", a PALETTE name (foreground), "on:<name>" (background),
+# Styles are space-separated words: "bold", a theme color name (foreground), "on:<name>" (background),
 # or a raw SGR code such as "1;31". Icons are Nerd Font code points in hex.
+# THEME is one of catppuccin-latte, catppuccin-frappe, catppuccin-macchiato, catppuccin-mocha, dracula,
+# gruvbox-dark, gruvbox-light, nord, one-dark, rose-pine, rose-pine-dawn, solarized-dark, solarized-light, tokyo-night or tokyo-night-day
+THEME=catppuccin-macchiato
 LINE1="account dir git pr package model agent lines cache peak"
 LINE2="context five_hour seven_day extra cost"
 # Modules removed, in this order, while their line is too wide. Unlisted modules and those at warn or critical level always stay.
@@ -22,8 +25,8 @@ ACCOUNT_ALIASES='{"Personal Workspace": "Personal"}'
 MODEL_STYLES='{"haiku": "bold green", "sonnet": "bold mauve", "opus": "bold pink", "fable": "bold peach", "mythos": "bold red"}'
 EFFORT_STYLES='{"low": "green", "medium": "teal", "high": "yellow", "xhigh": "bold peach", "max": "bold red"}'
 STYLES='{
-  "account": "bold base on:blue", "account_edge": "blue", "dir": "bold lavender", "read_only": "31",
-  "git": "bold mauve", "git_status": "1;31", "package": "1;38;5;208",
+  "account": "bold base on:blue", "account_edge": "blue", "dir": "bold lavender", "read_only": "red",
+  "git": "bold mauve", "git_status": "bold red", "package": "bold peach",
   "model": "bold blue", "effort": "teal",
   "agent": "lavender", "separator": "surface2", "context": "sapphire", "context_unknown": "overlay0", "context_beyond": "surface2",
   "limits": "teal", "cost": "green", "cost_critical": "peach", "lines": "overlay0", "pr": "mauve", "pr_approved": "green", "pr_pending": "yellow",
@@ -37,10 +40,54 @@ ICONS='{
   "bar_filled": "EE04", "bar_empty": "EE01", "separator": "2502", "sub_separator": "EB8A",
   "pill_left": "E0B6", "pill_right": "E0B4", "lines": "F440", "pr": "F407", "fast": "F0907", "cache_warm": "F0238", "cache_cold": "F0717"
 }'
-PALETTE='{
-  "blue": "#8aadf4", "lavender": "#b7bdf8", "sapphire": "#7dc4e4", "teal": "#8bd5ca",
-  "sky": "#91d7e3", "green": "#a6da95", "yellow": "#eed49f", "peach": "#f5a97f", "red": "#ed8796",
-  "mauve": "#c6a0f6", "pink": "#f5bde6", "overlay0": "#6e738d", "surface2": "#5b6078", "base": "#24273a"
+PALETTE='{}' # colors that replace those of the theme, such as {"red": "#ff0000"}
+# Every theme defines the same color names, which STYLES uses.
+THEMES='{
+  "catppuccin-latte": {
+    "blue": "#1e66f5", "lavender": "#7287fd", "sapphire": "#209fb5", "teal": "#179299", "sky": "#04a5e5", "green": "#40a02b", "yellow": "#df8e1d",
+    "peach": "#fe640b", "red": "#d20f39", "mauve": "#8839ef", "pink": "#ea76cb", "overlay0": "#9ca0b0", "surface2": "#acb0be", "base": "#eff1f5"},
+  "catppuccin-frappe": {
+    "blue": "#8caaee", "lavender": "#babbf1", "sapphire": "#85c1dc", "teal": "#81c8be", "sky": "#99d1db", "green": "#a6d189", "yellow": "#e5c890",
+    "peach": "#ef9f76", "red": "#e78284", "mauve": "#ca9ee6", "pink": "#f4b8e4", "overlay0": "#737994", "surface2": "#626880", "base": "#303446"},
+  "catppuccin-macchiato": {
+    "blue": "#8aadf4", "lavender": "#b7bdf8", "sapphire": "#7dc4e4", "teal": "#8bd5ca", "sky": "#91d7e3", "green": "#a6da95", "yellow": "#eed49f",
+    "peach": "#f5a97f", "red": "#ed8796", "mauve": "#c6a0f6", "pink": "#f5bde6", "overlay0": "#6e738d", "surface2": "#5b6078", "base": "#24273a"},
+  "catppuccin-mocha": {
+    "blue": "#89b4fa", "lavender": "#b4befe", "sapphire": "#74c7ec", "teal": "#94e2d5", "sky": "#89dceb", "green": "#a6e3a1", "yellow": "#f9e2af",
+    "peach": "#fab387", "red": "#f38ba8", "mauve": "#cba6f7", "pink": "#f5c2e7", "overlay0": "#6c7086", "surface2": "#585b70", "base": "#1e1e2e"},
+  "dracula": {
+    "blue": "#bd93f9", "lavender": "#d6acff", "sapphire": "#8be9fd", "teal": "#8be9fd", "sky": "#a4ffff", "green": "#50fa7b", "yellow": "#f1fa8c",
+    "peach": "#ffb86c", "red": "#ff5555", "mauve": "#bd93f9", "pink": "#ff79c6", "overlay0": "#6272a4", "surface2": "#6272a4", "base": "#282a36"},
+  "gruvbox-dark": {
+    "blue": "#83a598", "lavender": "#d5c4a1", "sapphire": "#83a598", "teal": "#8ec07c", "sky": "#8ec07c", "green": "#b8bb26", "yellow": "#fabd2f",
+    "peach": "#fe8019", "red": "#fb4934", "mauve": "#d3869b", "pink": "#d3869b", "overlay0": "#928374", "surface2": "#665c54", "base": "#282828"},
+  "gruvbox-light": {
+    "blue": "#076678", "lavender": "#504945", "sapphire": "#076678", "teal": "#427b58", "sky": "#427b58", "green": "#79740e", "yellow": "#b57614",
+    "peach": "#af3a03", "red": "#9d0006", "mauve": "#8f3f71", "pink": "#8f3f71", "overlay0": "#928374", "surface2": "#bdae93", "base": "#fbf1c7"},
+  "nord": {
+    "blue": "#81a1c1", "lavender": "#d8dee9", "sapphire": "#88c0d0", "teal": "#8fbcbb", "sky": "#88c0d0", "green": "#a3be8c", "yellow": "#ebcb8b",
+    "peach": "#d08770", "red": "#bf616a", "mauve": "#b48ead", "pink": "#b48ead", "overlay0": "#616e88", "surface2": "#4c566a", "base": "#2e3440"},
+  "one-dark": {
+    "blue": "#61afef", "lavender": "#abb2bf", "sapphire": "#61afef", "teal": "#56b6c2", "sky": "#56b6c2", "green": "#98c379", "yellow": "#e5c07b",
+    "peach": "#d19a66", "red": "#e06c75", "mauve": "#c678dd", "pink": "#c678dd", "overlay0": "#5c6370", "surface2": "#4b5263", "base": "#282c34"},
+  "rose-pine": {
+    "blue": "#31748f", "lavender": "#e0def4", "sapphire": "#9ccfd8", "teal": "#95b1ac", "sky": "#9ccfd8", "green": "#95b1ac", "yellow": "#f6c177",
+    "peach": "#ebbcba", "red": "#eb6f92", "mauve": "#c4a7e7", "pink": "#ebbcba", "overlay0": "#6e6a86", "surface2": "#524f67", "base": "#191724"},
+  "rose-pine-dawn": {
+    "blue": "#286983", "lavender": "#464261", "sapphire": "#56949f", "teal": "#6d8f89", "sky": "#56949f", "green": "#6d8f89", "yellow": "#ea9d34",
+    "peach": "#d7827e", "red": "#b4637a", "mauve": "#907aa9", "pink": "#d7827e", "overlay0": "#9893a5", "surface2": "#cecacd", "base": "#faf4ed"},
+  "solarized-dark": {
+    "blue": "#268bd2", "lavender": "#93a1a1", "sapphire": "#268bd2", "teal": "#2aa198", "sky": "#2aa198", "green": "#859900", "yellow": "#b58900",
+    "peach": "#cb4b16", "red": "#dc322f", "mauve": "#6c71c4", "pink": "#d33682", "overlay0": "#586e75", "surface2": "#586e75", "base": "#002b36"},
+  "solarized-light": {
+    "blue": "#268bd2", "lavender": "#586e75", "sapphire": "#268bd2", "teal": "#2aa198", "sky": "#2aa198", "green": "#859900", "yellow": "#b58900",
+    "peach": "#cb4b16", "red": "#dc322f", "mauve": "#6c71c4", "pink": "#d33682", "overlay0": "#93a1a1", "surface2": "#93a1a1", "base": "#fdf6e3"},
+  "tokyo-night": {
+    "blue": "#7aa2f7", "lavender": "#c0caf5", "sapphire": "#7dcfff", "teal": "#73daca", "sky": "#89ddff", "green": "#9ece6a", "yellow": "#e0af68",
+    "peach": "#ff9e64", "red": "#f7768e", "mauve": "#9d7cd8", "pink": "#bb9af7", "overlay0": "#565f89", "surface2": "#545c7e", "base": "#1a1b26"},
+  "tokyo-night-day": {
+    "blue": "#2e7de9", "lavender": "#3760bf", "sapphire": "#007197", "teal": "#118c74", "sky": "#07879d", "green": "#587539", "yellow": "#8c6c3e",
+    "peach": "#b15c00", "red": "#f52a65", "mauve": "#7847bd", "pink": "#9854f1", "overlay0": "#848cb5", "surface2": "#a8aecb", "base": "#e1e2e7"}
 }'
 
 # A regex avoids starting jq on the critical path; JSON escapes (any backslash) need the real parser.
@@ -146,10 +193,16 @@ TZ=$PEAK_TZ jq -nr -f /dev/stdin \
   --argjson dir_max_depth "$DIR_MAX_DEPTH" --argjson pace_min_elapsed "$PACE_MIN_ELAPSED" \
   --argjson peak "$PEAK" --argjson levels "$LEVELS" --argjson aliases "$ACCOUNT_ALIASES" \
   --argjson model_styles "$MODEL_STYLES" --argjson effort_styles "$EFFORT_STYLES" \
-  --argjson styles "$STYLES" --argjson icons "$ICONS" --argjson palette "$PALETTE" \
+  --argjson styles "$STYLES" --argjson icons "$ICONS" \
+  --arg theme "$THEME" --argjson themes "$THEMES" --argjson palette_overrides "$PALETTE" \
   --arg account "$account" --arg home "$HOME" --arg cwd "$cwd" --arg top "$top" --arg prefix "$prefix" \
   --argjson read_only "$read_only" --arg branch "$branch" --arg remote_branch "$remote_branch" \
   --arg git_status "$git_status" --arg package "$package" <<'JQ'
+# The default theme fills in the colors a theme lacks, and replaces an unknown theme.
+($themes["catppuccin-macchiato"]
+  + ($themes[$theme] // ("statusline: unknown theme: \($theme)\n" | stderr | empty) // {})
+  + $palette_overrides) as $palette
+|
 def hex: ascii_upcase | explode | reduce .[] as $c (0; . * 16 + (if $c >= 65 then $c - 55 else $c - 48 end));
 # Nerd Font glyphs outside the BMP (nf-md-*) by code point, rather than as "\u" surrogate pairs.
 def glyph: [hex] | implode;

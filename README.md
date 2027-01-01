@@ -20,6 +20,7 @@ A status line for [Claude Code](https://code.claude.com/docs/en/statusline) in o
 
 - **Pace, not only usage.** The 5-hour and 7-day limits show how far you are ahead of or behind an even spend.
 - **Colors that mean something.** Context, limits, cost and cache turn yellow, then red or peach, at thresholds you set.
+- **Matches your theme.** Catppuccin, Dracula, Gruvbox, Nord, One Dark, Rosé Pine, Solarized and Tokyo Night are built in.
 - **Fits your terminal.** Modules drop out in the order you choose when space runs out. One that is in alert never does.
 - **Fails in parts.** If a module breaks, it disappears alone and the rest of the line stays.
 
@@ -96,6 +97,29 @@ A module with nothing to show is hidden. The limits, for instance, need a Claude
 
 Every setting is at the top of [`statusline.sh`](statusline.sh). Changes apply at the next update.
 
+### Theme
+
+<img src="assets/themes.png" alt="The status line in each of the 15 built-in themes" width="100%">
+
+```bash
+THEME=catppuccin-macchiato
+```
+
+| Background | Themes |
+|:--|:--|
+| Dark | `catppuccin-frappe`, `catppuccin-macchiato`, `catppuccin-mocha`, `dracula`, `gruvbox-dark`, `nord`, `one-dark`, `rose-pine`, `solarized-dark`, `tokyo-night` |
+| Light | `catppuccin-latte`, `gruvbox-light`, `rose-pine-dawn`, `solarized-light`, `tokyo-night-day` |
+
+Pick the one your terminal uses: the script colors the text and leaves the terminal's background as it is. An unknown name falls back to `catppuccin-macchiato`.
+
+To change some colors of a theme, set them in `PALETTE`:
+
+```bash
+PALETTE='{"mauve": "#ff79c6", "surface2": "#44475a"}'
+```
+
+The color names are Catppuccin's in every theme. To add a theme, copy an entry of `THEMES` and change its name and colors. A color you leave out comes from `catppuccin-macchiato`.
+
 ### Choose and order modules
 
 ```bash
@@ -145,20 +169,7 @@ Each pair is `[warning, critical]`.
 
 ### Colors and icons
 
-`STYLES`, `MODEL_STYLES` and `EFFORT_STYLES` combine `bold`, a color from `PALETTE`, `on:<color>` for the background, or a raw SGR code such as `1;31`. `ICONS` holds Nerd Font code points in hexadecimal.
-
-<details>
-<summary><b>Example: switch to Catppuccin Mocha</b></summary>
-
-```bash
-PALETTE='{
-  "blue": "#89b4fa", "lavender": "#b4befe", "sapphire": "#74c7ec", "teal": "#94e2d5",
-  "sky": "#89dceb", "green": "#a6e3a1", "yellow": "#f9e2af", "peach": "#fab387", "red": "#f38ba8",
-  "mauve": "#cba6f7", "pink": "#f5c2e7", "overlay0": "#6c7086", "surface2": "#585b70", "base": "#1e1e2e"
-}'
-```
-
-</details>
+`STYLES`, `MODEL_STYLES` and `EFFORT_STYLES` combine `bold`, a [theme](#theme) color such as `mauve`, `on:<color>` for the background, or a raw SGR code such as `1;31`. `ICONS` holds Nerd Font code points in hexadecimal.
 
 ## Troubleshooting
 
@@ -192,6 +203,6 @@ Your terminal must support OSC 8 links; Terminal.app does not. Use Cmd+click on 
 
 ## Credits
 
-Colors from [Catppuccin](https://catppuccin.com), icons from [Nerd Fonts](https://www.nerdfonts.com), directory and git conventions from [Starship](https://starship.rs).
+Colors from [Catppuccin](https://catppuccin.com), [Dracula](https://draculatheme.com), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://www.nordtheme.com), [One Dark](https://github.com/joshdick/onedark.vim), [Rosé Pine](https://rosepinetheme.com), [Solarized](https://ethanschoonover.com/solarized/) and [Tokyo Night](https://github.com/folke/tokyonight.nvim); icons from [Nerd Fonts](https://www.nerdfonts.com); directory and git conventions from [Starship](https://starship.rs).
 
 Released under the [MIT license](LICENSE). This is a personal project, not affiliated with Anthropic.
